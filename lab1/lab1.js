@@ -1,7 +1,9 @@
+const Work1Dialog = require('./windows/Work1Dialog');
+
 //Бере об'єкт електрон і витягає з нього необхідні об'єкти, класи, функції тощо,
 //після чого записує їх у константи. Фактично ми витягаємо будь-що, що дійсно міститься в Електроні
 //і записуємо його в таку саму по назві константу
-const { app, BrowserWindow, Menu } = require('electron');
+const {app, BrowserWindow, Menu} = require('electron');
 //Витягаємо з об'єкта path спеціальний об'єкт помічник для правильного склеювання шляхів до папок
 //який так і називається path, після чого записуємо його в змінну path
 const path = require('path');
@@ -31,7 +33,7 @@ function createMainWindow() {
     //під капотом методу. Завдяки вбудованому об'єкту path та його методу join, потім до
     //рядку через змінну __dirname, яка зберігає шлях до папки, де лежить наш файл, приклеюємо назву
     //нашого файлу хмтл, щоб він запустився просто як у браузері, але в електроні
-    mainWindow.loadFile(path.join(__dirname, 'index.html'));
+    mainWindow.loadFile(path.join(__dirname, 'views', 'index.html'));
 
     // Створюємо звичайну змінну, а саме список. Це буде наше меню. Поки що це просто список з
     //декількоми об'єктами всередині та й усе по всякому
@@ -43,7 +45,7 @@ function createMainWindow() {
             // закриє вікно чи кого там
             label: 'Файл',
             submenu: [
-                { label: 'Вихід', role: 'quit' }
+                {label: 'Вихід', role: 'quit'}
             ]
         },
         {
@@ -55,8 +57,12 @@ function createMainWindow() {
             submenu: [
                 {
                     label: 'Робота1',
-                    click: () => {
-                        console.log('Натиснуто Робота1');
+                    click: async () => {
+                        const dialog = new Work1Dialog(mainWindow);
+                        const selectedNumber = await dialog.open();
+                        if (selectedNumber !== null) {
+                            mainWindow.webContents.send('show-result', 'Вибране число: ' + selectedNumber);
+                        }
                     }
                 },
                 {
@@ -74,7 +80,7 @@ function createMainWindow() {
     if (process.platform === 'darwin') {
         menuTemplate.unshift({
             label: app.name,
-            submenu: [{ label: 'Вихід', role: 'quit' }]
+            submenu: [{label: 'Вихід', role: 'quit'}]
         });
     }
 
@@ -90,12 +96,12 @@ function createMainWindow() {
 // Коли Electron готовий до роботи — відкриваємо головне вікно. Тобто чекаємо поки запуститься сам
 //електрон, і тілкьи після успішного запуску (якось ми це відслідковуємо) ми можемо створити нашу
 //ф-цію, ну точніше викликати її
-app.whenReady().then(createMainWindow);
+    app.whenReady().then(createMainWindow);
 
 // Коли всі вікна закриті — завершуємо програму. Якщо всі модальні вікна (воно в нас поки що одне лише
 //бдууть закриті, то ми викликаємо стрілочну функцію й повністю тушимо електрон, щоб не було
 //схоже необхідності тушити програму через Cmd + Q, тобто біла крапочка під електроном пропадає, та й
 //у мене, до речі, узагалі типу з Dock Electron зникає
-app.on('window-all-closed', () => {
-    app.quit();
-});
+    app.on('window-all-closed', () => {
+        app.quit();
+    });
