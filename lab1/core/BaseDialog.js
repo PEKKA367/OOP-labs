@@ -1,6 +1,7 @@
 const { BrowserWindow, ipcMain } = require('electron');
 
 class BaseDialog {
+    static #activeDialog = null;
     #window = null;
     #isDone = false;
     #parentWindow;
@@ -27,6 +28,12 @@ class BaseDialog {
 
     open() {
         return new Promise((resolve) => {
+            if (BaseDialog.#activeDialog && BaseDialog.#activeDialog !== this) {
+                BaseDialog.#activeDialog.#forceClose();
+            }
+
+            BaseDialog.#activeDialog = this;
+
             if (this.#window && !this.#window.isDestroyed()) {
                 this.#window.close();
             }
@@ -64,6 +71,12 @@ class BaseDialog {
         });
     }
 
+    #forceClose() {
+        if (this.#window && !this.#window.isDestroyed()) {
+            this.#window.close();
+        }
+    }
+
     #finish(result, resolve, onOk, onCancel, onBack) {
         if (this.#isDone) return;
         this.#isDone = true;
@@ -78,6 +91,10 @@ class BaseDialog {
             this.#window.close();
         }
         this.#window = null;
+
+        if (BaseDialog.#activeDialog === this) {
+            BaseDialog.#activeDialog = null;
+        }
 
         resolve(result);
     }

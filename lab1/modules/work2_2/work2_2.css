@@ -1,0 +1,17 @@
+body {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    padding: 20px;
+    text-align: center;
+    user-select: none;
+}
+
+.dialog-text {
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+.btn {
+    padding: 6px 14px;
+    margin: 0 5px;
+    font-size: 14px;
+}
